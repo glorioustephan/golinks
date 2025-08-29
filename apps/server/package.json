@@ -1,0 +1,40 @@
+{
+  "name": "@golinks/server",
+  "version": "1.0.0",
+  "description": "A Google-style go/links service - Server",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "launch": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist",
+    "lint": "eslint src/"
+  },
+  "keywords": [
+    "golinks",
+    "shortlinks",
+    "url-shortener"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@golinks/database": "workspace:*",
+    "cors": "^2.8.5",
+    "dotenv": "^10.0.0",
+    "express": "^4.18.2",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "@golinks/eslint-config": "workspace:*",
+    "@golinks/typescript-config": "workspace:*",
+    "@types/cors": "^2.8.12",
+    "@types/express": "^4.17.21",
+    "@types/morgan": "^1.9.3",
+    "@types/node": "^22.18.0",
+    "eslint": "^9.33.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}

@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+dist/
+
+.turbo/
+
+# Environment variables
+.env
+
+# Database files
+packages/database/data/*.db
+packages/database/data/*.sqlite
+packages/database/data/*.sqlite3

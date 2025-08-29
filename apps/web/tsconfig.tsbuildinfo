@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/createlinkform.tsx","./src/components/editlinkmodal.tsx","./src/components/linkslist.tsx","./src/components/index.ts","./src/context/linkscontext.tsx"],"version":"5.8.3"}

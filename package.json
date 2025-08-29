@@ -1,0 +1,32 @@
+{
+  "name": "golinks",
+  "version": "1.0.0",
+  "description": "A Google-style go/links service",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo build",
+    "start": "node apps/server/dist/index.js",
+    "dev": "turbo dev",
+    "launch": "turbo run launch",
+    "setup": "turbo setup",
+    "migrate": "turbo migrate",
+    "lint": "turbo lint",
+    "clean": "turbo clean",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "golinks",
+    "shortlinks",
+    "url-shortener"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "turbo": "^2.0.0"
+  }
+}

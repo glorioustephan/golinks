@@ -1,0 +1,28 @@
+{
+  "name": "@golinks/database",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "dev": "tsc --watch",
+    "lint": "eslint src/",
+    "setup": "ts-node src/scripts/setup-db.ts",
+    "migrate": "ts-node src/scripts/run.ts"
+  },
+  "dependencies": {
+    "dotenv": "^10.0.0",
+    "sql.js": "^1.9.0"
+  },
+  "devDependencies": {
+    "@golinks/eslint-config": "workspace:*",
+    "@golinks/typescript-config": "workspace:*",
+    "@types/node": "^16.11.10",
+    "@types/sql.js": "^1.4.9",
+    "eslint": "^9.33.0",
+    "ts-node": "^10.4.0",
+    "typescript": "^4.5.2"
+  }
+}
