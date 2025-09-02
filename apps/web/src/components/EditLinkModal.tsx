@@ -1,6 +1,6 @@
-import { useState, FormEvent, Fragment } from "react";
+import { useState, FormEvent, Fragment, useEffect, useRef } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { useLinks } from "../context/LinksContext";
 
 interface Link {
@@ -10,6 +10,7 @@ interface Link {
   created_at: string;
   updated_at: string;
   created_by: string;
+  segment_template?: string | null;
 }
 
 interface EditLinkModalProps {
@@ -23,9 +24,18 @@ export default function EditLinkModal({
   isOpen,
   onClose,
 }: EditLinkModalProps) {
-  const [url, setUrl] = useState(link.url);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const cancelButtonRef = useRef(null);
   const { updateLink } = useLinks();
+  const [url, setUrl] = useState(link?.url || "");
+  const [segmentTemplate, setSegmentTemplate] = useState<
+    string | null | undefined
+  >(link?.segment_template ?? undefined);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setUrl(link?.url || "");
+    setSegmentTemplate(link?.segment_template ?? undefined);
+  }, [link]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -33,7 +43,7 @@ export default function EditLinkModal({
 
     try {
       setIsSubmitting(true);
-      await updateLink(link.id, url);
+      await updateLink(link.id, url, segmentTemplate);
       onClose();
     } catch (error) {
       console.error("Error updating link:", error);
@@ -88,8 +98,8 @@ export default function EditLinkModal({
                       Edit Link: go/{link.name}
                     </Dialog.Title>
                     <div className="mt-4">
-                      <form onSubmit={handleSubmit}>
-                        <div className="mb-4">
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                        <div>
                           <label
                             htmlFor="url"
                             className="block text-sm font-medium leading-6 text-gray-900 dark:text-white"
@@ -103,22 +113,71 @@ export default function EditLinkModal({
                               type="url"
                               value={url}
                               onChange={(e) => setUrl(e.target.value)}
-                              className="block w-full rounded-md border-0 px-3 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500"
+                              className="block w-full rounded-md border-0 px-3 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 focus:outline-none"
                               placeholder="https://docs.example.com"
                             />
                           </div>
                         </div>
+
+                        {typeof segmentTemplate !== "undefined" ? (
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <label
+                                htmlFor="segment-template"
+                                className="block text-sm font-medium leading-6 text-gray-900 dark:text-white"
+                              >
+                                Segment URL template
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => setSegmentTemplate(null)}
+                                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:text-red-400 dark:hover:text-red-300"
+                                aria-label="Remove segment template"
+                                title="Remove segment template"
+                              >
+                                <TrashIcon className="h-4 w-4" /> Remove
+                              </button>
+                            </div>
+                            <div className="mt-2">
+                              <input
+                                id="segment-template"
+                                name="segment-template"
+                                type="url"
+                                value={segmentTemplate ?? ""}
+                                onChange={(e) =>
+                                  setSegmentTemplate(e.target.value)
+                                }
+                                className="block w-full rounded-md border-0 px-3 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 focus:outline-none"
+                                placeholder="https://link-to-resource.com/{segment}"
+                              />
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                              Use {"{segment}"} where the value should be
+                              interpolated.
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setSegmentTemplate("")}
+                              className="rounded-md border border-gray-300 px-2.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:text-white/80 dark:hover:bg-white/5"
+                            >
+                              Add segment template
+                            </button>
+                          </div>
+                        )}
                         <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
                           <button
                             type="submit"
                             disabled={isSubmitting || !url}
-                            className="inline-flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 sm:ml-3 sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                            className="inline-flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-indigo-500 dark:hover:bg-indigo-400"
                           >
-                            {isSubmitting ? "Saving..." : "Save Changes"}
+                            {isSubmitting ? "Saving..." : "Save"}
                           </button>
                           <button
                             type="button"
-                            className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto dark:bg-gray-700 dark:text-white dark:ring-white/10 dark:hover:bg-gray-600"
+                            className="mt-3 mr-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto dark:bg-gray-700 dark:text-white dark:ring-white/10 dark:hover:bg-gray-600"
                             onClick={onClose}
                           >
                             Cancel

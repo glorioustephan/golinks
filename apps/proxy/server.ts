@@ -61,17 +61,15 @@ const server: Server = http.createServer((req: IncomingMessage, res: ServerRespo
   const isApi = lower === '/api' || lower.startsWith('/api/');
   const accepts = toStringHeader(req.headers.accept);
   const wantsHtml = /(^|,|\s)text\/html(;|,|$)/i.test(accepts);
-  // Single-segment path with no dot extension, e.g., /jira or /docs?x=1
-  const isSingleSegment = /^\/[^\/.?#]+(?:[?#].*)?$/.test(originalUrl);
+  // First segment without dot, optional nested segments (we only care about first)
+  const firstSegmentMatch = originalUrl.match(/^\/([^\/.?#]+)(?:\/(.*))?(?:[?#].*)?$/);
+  const hasFirstSegment = !!firstSegmentMatch;
   const isWebEntry = WEB_ENTRY_PATHS.some((p) => lower === p || lower.startsWith(p + '/'));
 
-  if (!isGo && !isApi && !isWebEntry && wantsHtml && isSingleSegment) {
-    const m = originalUrl.match(/^\/([^\/?#]+)([\/?#].*)?$/);
-    if (m) {
-      const name = m[1];
-      const rest = m[2] || '';
-      rewrittenPath = `/go/${name}${rest}`;
-    }
+  if (!isGo && !isApi && !isWebEntry && wantsHtml && hasFirstSegment) {
+    const name = firstSegmentMatch![1];
+    const rest = firstSegmentMatch![2] ? `/${firstSegmentMatch![2]}` : '';
+    rewrittenPath = `/go/${name}${rest}`;
   }
 
   // For UI entry paths, prefer a redirect straight to the web app (preserves query/hash)

@@ -6,8 +6,8 @@ import type { ILink } from "../models/Link";
 
 const router: express.Router = Router();
 
-// Public routes
-router.get<LinkNameParams>("/go/:name", linkController.redirectLink);
+// Public routes (capture nested paths after name using (*) so :name can include slashes and spaces)
+router.get<LinkNameParams>("/go/:name(*)", linkController.redirectLink);
 
 // Protected API routes
 router.get("/api/links", authenticate, linkController.getAllLinks);

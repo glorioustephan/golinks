@@ -8,13 +8,19 @@ export interface ILink {
   updated_at?: string;
   created_by?: string;
   is_active?: boolean;
+  segment_template?: string | null;
 }
 
 export class Link {
   static async create(link: Omit<ILink, 'id' | 'created_at' | 'updated_at'>): Promise<ILink> {
     const { lastID } = await run(
-      'INSERT INTO links (name, url, created_by) VALUES (?, ?, ?)',
-      [link.name, link.url, link.created_by || 'system']
+      'INSERT INTO links (name, url, created_by, segment_template) VALUES (?, ?, ?, ?)',
+      [
+        link.name,
+        link.url,
+        link.created_by || 'system',
+        link.segment_template ?? null,
+      ]
     );
     return this.getById(lastID);
   }
@@ -39,7 +45,7 @@ export class Link {
 
   static async update(id: number, updates: Partial<ILink>): Promise<ILink> {
     const validUpdates = Object.entries(updates).filter(
-      ([key]) => !['id', 'created_at', 'created_by'].includes(key)
+      ([key]) => !['id', 'created_at', 'created_by', 'name'].includes(key)
     );
     
     if (validUpdates.length === 0) {

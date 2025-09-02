@@ -4,6 +4,8 @@ import { useLinks } from "../context/LinksContext";
 export default function CreateLinkForm() {
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
+  const [hasSegment, setHasSegment] = useState(false);
+  const [segmentTemplate, setSegmentTemplate] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { createLink } = useLinks();
 
@@ -11,12 +13,28 @@ export default function CreateLinkForm() {
     e.preventDefault();
     if (!name || !url) return;
 
+    // Normalize segment template
+    // If user checked segment but didn't provide a template, default to appending "/{segment}" to the URL
+    let seg: string | null | undefined = undefined;
+    if (hasSegment) {
+      const trimmed = segmentTemplate.trim();
+      if (!trimmed) {
+        const base = url.trim();
+        const defaultTpl = base.endsWith('/') ? `${base}{segment}` : `${base}/{segment}`;
+        seg = defaultTpl;
+      } else {
+        seg = /\{segment\}/.test(trimmed) ? trimmed : `${trimmed}{segment}`;
+      }
+    }
+
     try {
       setIsSubmitting(true);
-      await createLink(name, url);
+      await createLink(name, url, seg);
       // Reset form
       setName("");
       setUrl("");
+      setHasSegment(false);
+      setSegmentTemplate("");
     } catch (error) {
       console.error("Error creating link:", error);
     } finally {
@@ -80,6 +98,50 @@ export default function CreateLinkForm() {
                   placeholder="https://docs.example.com"
                 />
               </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-3">
+                <div className="group grid size-4 grid-cols-1">
+                  <input
+                    id="has-segment"
+                    name="has-segment"
+                    type="checkbox"
+                    checked={hasSegment}
+                    onChange={(e) => setHasSegment(e.target.checked)}
+                    className="col-start-1 row-start-1 appearance-none rounded-sm border border-gray-300 bg-white checked:border-indigo-600 checked:bg-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:bg-white/5 dark:checked:border-indigo-500 dark:checked:bg-indigo-500 dark:focus-visible:outline-indigo-500"
+                  />
+                  <svg
+                    fill="none"
+                    viewBox="0 0 14 14"
+                    className="pointer-events-none col-start-1 row-start-1 size-3.5 self-center justify-self-center stroke-white"
+                  >
+                    <path d="M3 8L6 11L11 3.5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={hasSegment ? "opacity-100" : "opacity-0"} />
+                  </svg>
+                </div>
+                <label htmlFor="has-segment" className="text-sm text-gray-900 dark:text-white">
+                  This link accepts a segment
+                </label>
+              </div>
+              {hasSegment && (
+                <div className="mt-4 border-t border-gray-200 pt-4 dark:border-white/10">
+                  <label htmlFor="segment-template" className="block text-sm font-medium leading-6 text-gray-900 dark:text-white">
+                    Segment URL template
+                  </label>
+                  <div className="mt-2">
+                    <input
+                      id="segment-template"
+                      name="segment-template"
+                      type="url"
+                      value={segmentTemplate}
+                      onChange={(e) => setSegmentTemplate(e.target.value)}
+                      className="block w-full rounded-md border-0 px-3 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-indigo-500 focus:outline-none"
+                      placeholder="https://link-to-resource.com/{segment}"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Use {"{segment}"} where the value should be interpolated.</p>
+                </div>
+              )}
             </div>
 
             <div className="md:col-span-2 text-right">

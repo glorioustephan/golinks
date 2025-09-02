@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLinks } from "../context/LinksContext";
 import EditLinkModal from "./EditLinkModal";
 import { PencilIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { ArrowTurnDownRightIcon } from "@heroicons/react/24/solid";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -16,6 +17,7 @@ interface Link {
   created_at: string;
   updated_at: string;
   created_by: string;
+  segment_template?: string | null;
 }
 
 export default function LinksList() {
@@ -151,6 +153,12 @@ export default function LinksList() {
                   <tr>
                     <th
                       scope="col"
+                      className="w-[40px] pl-4 pr-3 py-3.5 text-left text-sm font-semibold text-gray-900 sm:pl-6 dark:text-white"
+                    >
+                      <span className="sr-only">Has segment</span>
+                    </th>
+                    <th
+                      scope="col"
                       className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 dark:text-white"
                     >
                       Name
@@ -185,7 +193,7 @@ export default function LinksList() {
                   {total === 0 ? (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={6}
                         className="py-4 text-center text-sm text-gray-500 dark:text-gray-400"
                       >
                         No links found. Create one above.
@@ -194,6 +202,15 @@ export default function LinksList() {
                   ) : (
                     displayedLinks.map((link) => (
                       <tr key={link.id}>
+                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                          {link.segment_template ? (
+                            <ArrowTurnDownRightIcon
+                              className="h-5 w-5 text-indigo-500 dark:text-indigo-400"
+                              aria-label="This link accepts a segment"
+                              title="This link accepts a segment"
+                            />
+                          ) : null}
+                        </td>
                         <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 dark:text-white">
                           <a
                             href={`/go/${link.name}`}

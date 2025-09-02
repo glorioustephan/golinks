@@ -7,6 +7,7 @@ interface Link {
   created_at: string;
   updated_at: string;
   created_by: string;
+  segment_template?: string | null;
 }
 
 type NoticeType = 'success' | 'warning' | 'error' | 'info';
@@ -22,8 +23,8 @@ interface LinksContextType {
   loading: boolean;
   error: string | null;
   fetchLinks: () => Promise<void>;
-  createLink: (name: string, url: string) => Promise<void>;
-  updateLink: (id: number, url: string) => Promise<void>;
+  createLink: (name: string, url: string, segment_template?: string | null) => Promise<void>;
+  updateLink: (id: number, url: string, segment_template?: string | null) => Promise<void>;
   deleteLink: (id: number) => Promise<void>;
   notice: Notice | null;
   clearNotice: () => void;
@@ -56,14 +57,14 @@ export function LinksProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const createLink = async (name: string, url: string) => {
+  const createLink = async (name: string, url: string, segment_template?: string | null) => {
     try {
       const response = await fetch('/api/links', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name, url }),
+        body: JSON.stringify({ name, url, segment_template: segment_template ?? null }),
       });
 
       if (!response.ok) {
@@ -82,14 +83,14 @@ export function LinksProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const updateLink = async (id: number, url: string) => {
+  const updateLink = async (id: number, url: string, segment_template?: string | null) => {
     try {
       const response = await fetch(`/api/links/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, segment_template: segment_template ?? undefined }),
       });
 
       if (!response.ok) {

@@ -50,11 +50,18 @@ async function ensureDb(): Promise<SQLDatabase> {
       created_at TEXT DEFAULT (datetime('now')),
       updated_at TEXT DEFAULT (datetime('now')),
       created_by TEXT DEFAULT 'system',
-      is_active INTEGER DEFAULT 1
+      is_active INTEGER DEFAULT 1,
+      segment_template TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_links_name ON links(name);
   `;
   db.exec(schema);
+  // Best-effort migration for existing databases that predate segment_template
+  try {
+    db.exec("ALTER TABLE links ADD COLUMN segment_template TEXT;");
+  } catch {
+    // Column likely already exists; ignore
+  }
   persist();
 
   return db;
